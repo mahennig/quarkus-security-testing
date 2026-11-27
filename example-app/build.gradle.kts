@@ -22,3 +22,51 @@ dependencies {
 tasks.withType<Test>().configureEach {
     systemProperty("java.util.logging.manager", "org.jboss.logmanager.LogManager")
 }
+
+// ---------------------------------------------------------------------------
+// Negative examples: run the same security suite against the deliberately
+// insecure "insecure-demo" profile and verify that it fails. This proves the
+// tests do not pass vacuously.
+// ---------------------------------------------------------------------------
+val insecureDemoResults = layout.buildDirectory.dir("test-results/insecureDemoTest")
+
+val insecureDemoTest = tasks.register<Test>("insecureDemoTest") {
+    description = "Runs the security tests against the insecure-demo profile (failures are expected)."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform()
+    systemProperty("quarkus.test.profile", "insecure-demo")
+    ignoreFailures = true
+    shouldRunAfter(tasks.test)
+}
+
+val verifyInsecureDemoFails = tasks.register("verifyInsecureDemoFails") {
+    description = "Fails unless every security test class failed against the insecure-demo profile."
+    group = "verification"
+    dependsOn(insecureDemoTest)
+    val resultsDir = insecureDemoResults
+    doLast {
+        val expectedToFail = listOf(
+            "AuthorizationMatrixTest",  // admin endpoint without role check
+            "BolaTest",                 // ownership check disabled
+            "TokenValidationTest",      // expired tokens / any issuer accepted
+            "SecurityHeadersTest",      // CSP missing, Server banner present
+        )
+        val failures = resultsDir.get().asFile.listFiles { f -> f.name.endsWith(".xml") }.orEmpty()
+            .associate { file ->
+                val suite = Regex("""<testsuite name="[^"]*\.([^".]+)"[^>]*failures="(\d+)"""")
+                    .find(file.readText()) ?: error("Unexpected report format: ${file.name}")
+                suite.groupValues[1] to suite.groupValues[2].toInt()
+            }
+        failures.toSortedMap().forEach { (test, count) -> logger.lifecycle("insecure-demo: $test -> $count failed") }
+        val stillGreen = expectedToFail.filter { (failures[it] ?: 0) == 0 }
+        if (stillGreen.isNotEmpty()) {
+            throw GradleException("These security tests did not detect the insecure-demo setup: $stillGreen")
+        }
+    }
+}
+
+tasks.named("check") {
+    dependsOn(verifyInsecureDemoFails)
+}

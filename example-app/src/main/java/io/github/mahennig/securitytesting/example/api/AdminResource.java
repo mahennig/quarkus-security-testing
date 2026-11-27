@@ -10,7 +10,9 @@ import jakarta.ws.rs.core.MediaType;
 import io.github.mahennig.securitytesting.example.notes.NoteRepository;
 
 @Path("/api/admin")
-@RolesAllowed("admin")
+// The role comes from configuration (default "admin") so that the insecure-demo test profile
+// can demonstrate a missing role check by setting it to "**" (any authenticated user).
+@RolesAllowed("${notes.admin-role}")
 @Produces(MediaType.APPLICATION_JSON)
 public class AdminResource {
 

@@ -18,6 +18,8 @@ import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+
 import io.quarkus.security.identity.SecurityIdentity;
 
 /**
@@ -37,6 +39,10 @@ public class NoteResource {
 
     @Inject
     NoteRepository repository;
+
+    /** Only ever true in the insecure-demo test profile, see InsecureDemoGuard. */
+    @ConfigProperty(name = "notes.insecure-demo.skip-ownership-check", defaultValue = "false")
+    boolean skipOwnershipCheck;
 
     @GET
     public List<Note> myNotes() {
@@ -75,7 +81,7 @@ public class NoteResource {
 
     private Note findOwnNote(long id) {
         return repository.findById(id)
-                .filter(note -> note.owner().equals(currentUser()))
+                .filter(note -> skipOwnershipCheck || note.owner().equals(currentUser()))
                 .orElseThrow(NotFoundException::new);
     }
 
