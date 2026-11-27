@@ -46,6 +46,7 @@ class SecurityHeadersTest {
         response.header("X-Content-Type-Options", equalTo("nosniff"))
                 .header("Content-Security-Policy", equalTo("default-src 'none'; frame-ancestors 'none'"))
                 .header("Referrer-Policy", equalTo("no-referrer"))
+                .header("Cross-Origin-Resource-Policy", equalTo("same-origin"))
                 .header("Cache-Control", equalTo("no-store"));
     }
 

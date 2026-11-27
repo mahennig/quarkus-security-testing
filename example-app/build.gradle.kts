@@ -12,11 +12,13 @@ dependencies {
     implementation("io.quarkus:quarkus-arc")
     implementation("io.quarkus:quarkus-rest-jackson")
     implementation("io.quarkus:quarkus-oidc")
+    implementation("io.quarkus:quarkus-smallrye-openapi")
 
     testImplementation("io.quarkus:quarkus-junit")
     testImplementation("io.rest-assured:rest-assured")
     testImplementation("io.quarkus:quarkus-test-keycloak-server")
     testImplementation("io.smallrye:smallrye-jwt-build")
+    testImplementation("org.testcontainers:testcontainers")
 }
 
 tasks.withType<Test>().configureEach {
@@ -69,4 +71,29 @@ val verifyInsecureDemoFails = tasks.register("verifyInsecureDemoFails") {
 
 tasks.named("check") {
     dependsOn(verifyInsecureDemoFails)
+}
+
+// ---------------------------------------------------------------------------
+// OWASP ZAP scan (tag "zap"): slow and needs Docker images, so it is not part
+// of the regular test run. ./gradlew zapScan [-Pzap.failOnRisk=MEDIUM]
+// ---------------------------------------------------------------------------
+tasks.named<Test>("test") {
+    useJUnitPlatform { excludeTags("zap") }
+}
+insecureDemoTest.configure {
+    useJUnitPlatform { excludeTags("zap") }
+}
+
+tasks.register<Test>("zapScan") {
+    description = "Runs the OWASP ZAP scan against the application (reports in build/reports/zap)."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("zap") }
+    systemProperty("zap.failOnRisk", providers.gradleProperty("zap.failOnRisk").getOrElse("LOW"))
+    systemProperty("zap.allowlist", layout.projectDirectory.file("zap/allowlist.txt").asFile.absolutePath)
+    systemProperty("zap.reportDir", layout.buildDirectory.dir("reports/zap").get().asFile.absolutePath)
+    inputs.file("zap/allowlist.txt")
+    outputs.upToDateWhen { false }
+    testLogging { showStandardStreams = true }
 }

@@ -1,0 +1,3 @@
+# Accepted ZAP alerts for the OWASP ZAP scan (ZapBaselineScanTest).
+# Format: <ZAP plugin ID> | <reason why this alert is acceptable>
+# Every entry needs a reason. Alerts are listed at https://www.zaproxy.org/docs/alerts/
