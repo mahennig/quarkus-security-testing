@@ -1,0 +1,82 @@
+{
+  "realm": "notes",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      { "name": "user", "description": "Can manage own notes" },
+      { "name": "admin", "description": "Can see admin statistics" }
+    ]
+  },
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@example.org",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Test",
+      "credentials": [{ "type": "password", "value": "alice", "temporary": false }],
+      "realmRoles": ["user"]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "email": "bob@example.org",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Test",
+      "credentials": [{ "type": "password", "value": "bob", "temporary": false }],
+      "realmRoles": ["user"]
+    },
+    {
+      "username": "carol",
+      "enabled": true,
+      "email": "carol@example.org",
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Test",
+      "credentials": [{ "type": "password", "value": "carol", "temporary": false }],
+      "realmRoles": ["admin"]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "notes-api",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "test-only-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "notes-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "notes-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.keys.KeyProvider": [
+      {
+        "name": "test-signing-key",
+        "providerId": "rsa",
+        "config": {
+          "priority": ["200"],
+          "algorithm": ["RS256"],
+          "privateKey": ["MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDB0mVmyevFZevltHX6+1eHkc7GnImJEKqLZLZ2TswpL3E6YH+FxunusLfdZ9KsnsFU9O5fW/6N6WQo+6pt+uRVV47sid3Nz8X6Duo+em3tqTSWaqy9iCmurb1Q6PxeUEbL6PUw1amupB20Xn5oLEYn+U5mm/8HQZpYn1iK659yHnb90lQBCm/nvOVuNUN22kJ4KEZysiYm7A1Qpn7Tpkx8KHOOdYoROwD1a1rdaKrYk6s9wZw7PaB15VEbGrhuviij+DkCkYccYPndh1DJsFwSvz+J3OCEcGJReLa37Zk+94YbtoOwd7iz5l4Ds85kC7TSgrw1m3SCRJXikpTd2fGnAgMBAAECggEABaNaHgx6RmzGzW3tCZKXsYztIVLpZR7RCWUavX4yThSUiUz225gMp2NCtTzC4JyEtx2hxg1b4ppINrzNNoJA0MLmmHyc615VCZL83DmXZ6vvVy4SZjgeXTHzzy9+YmqwCCoDVVrsrowU+U6gvkI0iYOZXZAe8eqANsPXJGR5/zhJM9mC9q5+Y6ILLflhT70wZ7HlMkBB/qndrKr2GeIJvU0F98sK5hQ65YJjqduE2NSgVcSKEA5FSUhwsSUSOAXYpXiNH83bTTIFDwyxjJdtd1nG14tvh2z/sF6TFcB68nv4WpPFi63Uu6qfzRZP9MZmtLyIZpGK8bzIRiWbPb2EZQKBgQD/qCwhs4X2KNTRzJxGrU48Sl2j3DIM4bX06djUkx2dmJzuCxY7Q2YHqjfJV+tk7NW63aei8mLjQfMT39d92sjZKQPHarihZWqDe09aKClfuskbUNrPwTw5l1MfL1zlQBh7l51Jj9uuCziMWtlY/+U8RAZkXQ23CTsaa2TSgzbv/QKBgQDCFPsn969v2L2ky7r1pFzKs1n5LNycmSz96zBlDLZRL7pf+ybwEZjzwxc8WjHmc/n9jjhuHfqu6BzSn4NOgBmTLYUPj5jzqTj/GYmCYEfYorNYlKypyp9Lzh0YbsMDt1Vd7jJMF2c7Jd54gNofhfQ7pX7bmfXn9E9KQP/B8PafcwKBgQCakUu1SHvauw8IlSN627bsXq3ErxGXljNTkrqksxl5udZPWWakh/g89B3sXnqUN1h1NSPwMYm2Cp5zSqdXkRpTqSd+vrhH5DAEtF3ijVuOZDjIihbw+sx1qVb5CMKqXBkxSBYxboeL737N5PN5iqVGzX3r2hK7shoIvBtl5y0k5QKBgFqxdUATBT9N2CkHLwGU4euy7et7pEflaFnrqny9+QBtPjmV4ncysffPBa+lMkZPkdWDvSjwB3Huc3GVKsXnJIxbLB++aaoLPOAwbcqn9UrtlMNjDmB1mATTd1Mwhx7YcCLpqUVXdlz0cEZ9Z/BtJ1ksF+DEzF2tE9ROFXXqhUSzAoGBAKuNfSRN8x9dyl8LDrTa6OsTcYlnjmMV2jky9YEr7vv6jZ6fwgBeJS8IXEfFsQKb9enQHPR/wSHYZvBJmVnZGxYsasvDaVrRCO8EPPYhOFOcs8a3ryTj8R9FJIZON9tmKQC/YAtveZ6Ec3PFFo5WCC5q6tiIKIKjDoLPUOc5QJjR"],
+          "certificate": ["MIIDJTCCAg2gAwIBAgIUdIalzHZ/qYn/N/g5jfdzikSCNrcwDQYJKoZIhvcNAQELBQAwITEfMB0GA1UEAwwWbm90ZXMtdGVzdC1zaWduaW5nLWtleTAgFw0yNjExMjcxMTE1MzhaGA8yMTI2MTEwMzExMTUzOFowITEfMB0GA1UEAwwWbm90ZXMtdGVzdC1zaWduaW5nLWtleTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAMHSZWbJ68Vl6+W0dfr7V4eRzsaciYkQqotktnZOzCkvcTpgf4XG6e6wt91n0qyewVT07l9b/o3pZCj7qm365FVXjuyJ3c3PxfoO6j56be2pNJZqrL2IKa6tvVDo/F5QRsvo9TDVqa6kHbRefmgsRif5Tmab/wdBmlifWIrrn3Iedv3SVAEKb+e85W41Q3baQngoRnKyJibsDVCmftOmTHwoc451ihE7APVrWt1oqtiTqz3BnDs9oHXlURsauG6+KKP4OQKRhxxg+d2HUMmwXBK/P4nc4IRwYlF4trftmT73hhu2g7B3uLPmXgOzzmQLtNKCvDWbdIJEleKSlN3Z8acCAwEAAaNTMFEwHQYDVR0OBBYEFHoOOwQ3q21vIxWY1LllfJkEOjOSMB8GA1UdIwQYMBaAFHoOOwQ3q21vIxWY1LllfJkEOjOSMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggEBACgRhYB8UGf0tSQTz/bbhER0Jpy6bGmAtczLC5VzR8fvTlPbOMNE9Qsag2z9UALzCPC0Dig3CteVAQ4zyu4A0aKuvWfuTJPXSYJ3P67kOiEzUe6ZT80ysTUxyU8JR1u0vDj9zbIx5PGHouuGfm/eYi+olwMUVQH86ee/mxxI5qlh+sHhTO3dwanhop6pXveGq24NS/JJfa63qY08b08SkE829Er0KwchMxMD0ky/gls8xoF1CKklPGIsEzeGlad95jbo1c6AHcz/sZQDsN/fWOAOCWRB7MoFaz6IRjSWDHtbW6LFXoINPxq7F469/+RrODWI/NvvRFcatXyUOtouwuU="]
+        }
+      }
+    ]
+  }
+}

@@ -16,6 +16,7 @@ dependencies {
     testImplementation("io.quarkus:quarkus-junit")
     testImplementation("io.rest-assured:rest-assured")
     testImplementation("io.quarkus:quarkus-test-keycloak-server")
+    testImplementation("io.smallrye:smallrye-jwt-build")
 }
 
 tasks.withType<Test>().configureEach {
