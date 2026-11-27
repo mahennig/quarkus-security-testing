@@ -3,9 +3,8 @@ package io.github.mahennig.securitytesting.example;
 import static io.github.mahennig.securitytesting.example.support.TestUsers.ALICE;
 import static io.github.mahennig.securitytesting.example.support.TestUsers.CAROL;
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.nullValue;
 
+import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.params.ParameterizedTest;
@@ -13,8 +12,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import io.github.mahennig.securitytesting.example.support.TestUsers;
+import io.github.mahennig.securitytesting.lib.headers.SecurityHeaderAssertions;
 import io.quarkus.test.junit.QuarkusTest;
-import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
 
 /**
@@ -27,6 +26,13 @@ import io.restassured.specification.RequestSpecification;
  */
 @QuarkusTest
 class SecurityHeadersTest {
+
+    private static final Map<String, String> API_HEADERS = Map.of(
+            "X-Content-Type-Options", "nosniff",
+            "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'",
+            "Referrer-Policy", "no-referrer",
+            "Cross-Origin-Resource-Policy", "same-origin",
+            "Cache-Control", "no-store");
 
     static Stream<Arguments> apiResponses() {
         return Stream.of(
@@ -41,21 +47,15 @@ class SecurityHeadersTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("apiResponses")
     void apiResponsesCarrySecurityHeaders(String description, String user, String path, int status) {
-        ValidatableResponse response = request(user).when().get(path).then().statusCode(status);
-
-        response.header("X-Content-Type-Options", equalTo("nosniff"))
-                .header("Content-Security-Policy", equalTo("default-src 'none'; frame-ancestors 'none'"))
-                .header("Referrer-Policy", equalTo("no-referrer"))
-                .header("Cross-Origin-Resource-Policy", equalTo("same-origin"))
-                .header("Cache-Control", equalTo("no-store"));
+        request(user).when().get(path).then().statusCode(status)
+                .spec(SecurityHeaderAssertions.requiredHeaders(API_HEADERS));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("apiResponses")
     void responsesDoNotRevealServerSoftware(String description, String user, String path, int status) {
         request(user).when().get(path).then().statusCode(status)
-                .header("Server", nullValue())
-                .header("X-Powered-By", nullValue());
+                .spec(SecurityHeaderAssertions.noServerBanner());
     }
 
     private static RequestSpecification request(String user) {

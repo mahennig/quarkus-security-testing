@@ -1,4 +1,4 @@
-package io.github.mahennig.securitytesting.example;
+package io.github.mahennig.securitytesting.lib.zap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -14,11 +14,11 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import io.github.mahennig.securitytesting.example.support.ZapReport;
-import io.github.mahennig.securitytesting.example.support.ZapReport.Risk;
+
+import io.github.mahennig.securitytesting.lib.zap.ZapReport.Risk;
 
 /**
- * Plain unit test (no Docker) for the evaluation of ZAP reports used by the ZAP scan.
+ * Plain unit test (no Docker) for the evaluation of ZAP reports.
  */
 class ZapReportTest {
 

@@ -1,4 +1,4 @@
-package io.github.mahennig.securitytesting.example.support;
+package io.github.mahennig.securitytesting.lib.zap;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

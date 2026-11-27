@@ -11,4 +11,4 @@ pluginManagement {
 
 rootProject.name = "quarkus-security-testing"
 
-include("example-app")
+include("example-app", "security-tests-lib")

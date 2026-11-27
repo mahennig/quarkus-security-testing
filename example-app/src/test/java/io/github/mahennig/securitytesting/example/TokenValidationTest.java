@@ -20,6 +20,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import io.github.mahennig.securitytesting.example.support.ForgedTokens;
 import io.github.mahennig.securitytesting.example.support.TestUsers;
+import io.github.mahennig.securitytesting.lib.tokens.JwtTampering;
 import io.quarkus.test.junit.QuarkusTest;
 import io.smallrye.jwt.algorithm.SignatureAlgorithm;
 
@@ -53,10 +54,10 @@ class TokenValidationTest {
                                 .issuer("https://attacker.example.org/realms/notes"))), 401),
 
                 Arguments.of(token("payload changed after signing (alice -> admin role)",
-                        () -> ForgedTokens.withReplacedPayload(ForgedTokens.sign(ForgedTokens.valid(ALICE, "user")),
+                        () -> JwtTampering.withReplacedPayload(ForgedTokens.sign(ForgedTokens.valid(ALICE, "user")),
                                 "\"roles\":[\"user\"]", "\"roles\":[\"admin\"]")), 401),
                 Arguments.of(token("one bit of the signature flipped",
-                        () -> ForgedTokens.withFlippedSignatureBit(TestUsers.accessToken(ALICE))), 401),
+                        () -> JwtTampering.withFlippedSignatureBit(TestUsers.accessToken(ALICE))), 401),
                 Arguments.of(token("signed with an unknown key but the realm's kid",
                         () -> ForgedTokens.valid(ALICE, "user").jws()
                                 .algorithm(SignatureAlgorithm.RS256)
