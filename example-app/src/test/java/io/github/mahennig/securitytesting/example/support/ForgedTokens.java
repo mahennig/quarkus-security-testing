@@ -107,7 +107,7 @@ public final class ForgedTokens {
     }
 
     /** Finds the {@code kid} Keycloak assigned to the imported test key by matching the RSA modulus. */
-    private static String keyId() {
+    public static String keyId() {
         if (keyId == null) {
             BigInteger modulus = testPublicKey().getModulus();
             List<Map<String, String>> keys = given()
